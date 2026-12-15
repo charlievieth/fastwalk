@@ -272,6 +272,7 @@ type Config struct {
 	// Follow symbolic links ignoring directories that would lead
 	// to infinite loops; that is, entering a previously visited
 	// directory that is an ancestor of the last file encountered.
+	// On Windows, directory junctions are followed like symbolic links.
 	//
 	// The sentinel error ErrTraverseLink is ignored when Follow
 	// is true (this to prevent users from defeating the loop
@@ -617,7 +618,7 @@ func (w *walker) onDirEnt(dirName, baseName string, de DirEntry) error {
 	}
 
 	err := w.fn(joined, de, nil)
-	if typ == os.ModeSymlink {
+	if typ == os.ModeSymlink || (typ == os.ModeIrregular && isJunction(de)) {
 		if err == ErrTraverseLink {
 			if !w.follow {
 				// Set callbackDone so we don't call it twice for both the
