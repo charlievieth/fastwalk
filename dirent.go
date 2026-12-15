@@ -45,7 +45,7 @@ func StatDirEntry(path string, de fs.DirEntry) (fs.FileInfo, error) {
 	if de == nil {
 		return nil, &os.PathError{Op: "stat", Path: path, Err: syscall.EINVAL}
 	}
-	if de.Type()&os.ModeSymlink == 0 {
+	if de.Type()&os.ModeSymlink == 0 && !isJunction(de) {
 		return de.Info()
 	}
 	if d, ok := de.(DirEntry); ok {

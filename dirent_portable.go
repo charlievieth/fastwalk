@@ -32,7 +32,7 @@ func (d *portableDirent) Depth() int {
 }
 
 func (d *portableDirent) Stat() (fs.FileInfo, error) {
-	if d.DirEntry.Type()&os.ModeSymlink == 0 {
+	if d.DirEntry.Type()&os.ModeSymlink == 0 && !isJunction(d.DirEntry) {
 		return d.DirEntry.Info()
 	}
 	stat := loadFileInfo(&d.stat)

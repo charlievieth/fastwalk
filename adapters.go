@@ -10,7 +10,7 @@ func isDir(path string, d fs.DirEntry) bool {
 	if d.IsDir() {
 		return true
 	}
-	if d.Type()&os.ModeSymlink != 0 {
+	if d.Type()&os.ModeSymlink != 0 || isJunction(d) {
 		if fi, err := StatDirEntry(path, d); err == nil {
 			return fi.IsDir()
 		}
@@ -55,7 +55,7 @@ func IgnoreDuplicateDirs(walkFn fs.WalkDirFunc) fs.WalkDirFunc {
 			if filter.Entry(path, d) {
 				return filepath.SkipDir
 			}
-			if d.Type() == os.ModeSymlink {
+			if d.Type() == os.ModeSymlink || isJunction(d) {
 				return ErrTraverseLink
 			}
 		}
@@ -83,7 +83,7 @@ func IgnoreDuplicateFiles(walkFn fs.WalkDirFunc) fs.WalkDirFunc {
 			return nil
 		}
 		err = walkFn(path, d, err)
-		if err == nil && d.Type() == os.ModeSymlink && isDir(path, d) {
+		if err == nil && (d.Type() == os.ModeSymlink || isJunction(d)) && isDir(path, d) {
 			err = ErrTraverseLink
 		}
 		return err
